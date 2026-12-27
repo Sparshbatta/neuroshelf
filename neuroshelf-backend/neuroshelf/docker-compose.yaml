@@ -1,0 +1,31 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: neuroshelf-postgres
+    restart: unless-stopped
+    ports:
+      - "5400:5432"
+    environment:
+      POSTGRES_DB: neuroshelf_db
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    volumes:
+      - neuropgdata:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
+    healthcheck:
+      test: ["CMD-SHELL", "pg-isready -U postgres -d neuroshelf-db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+    secrets:
+      - db_password
+
+
+secrets:
+  db_password:
+    file: ./secrets/db_password.txt
+
+volumes:
+  neuropgdata:
+
